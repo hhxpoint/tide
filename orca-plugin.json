@@ -1,0 +1,49 @@
+{
+  "manifestVersion": 2,
+  "id": "tide",
+  "name": "Tide · 潮汐",
+  "version": "0.2.0",
+  "description": "在 Orca 内调度编码 Agent，交给 Windows 桌面验收，再带着回执回到原工作区。",
+  "engines": {
+    "orca": ">=1.4.324"
+  },
+  "pluginApi": 1,
+  "execution": "trusted-worker",
+  "main": "dist/worker.mjs",
+  "capabilities": [
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "workspace:create"
+    },
+    {
+      "kind": "agent:read"
+    },
+    {
+      "kind": "agent:launch"
+    }
+  ],
+  "contributes": {
+    "panels": [
+      {
+        "id": "tide",
+        "title": "潮汐 Tide",
+        "icon": {
+          "path": "M2 14C9 14 10 3 18 5C14 7 14 12 22 12M2 19C9 19 11 12 16 16Q19 19 22 18"
+        },
+        "entry": "dist/panel.html",
+        "ui": "html",
+        "whenHidden": "keep"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "desk",
+        "text": "潮汐",
+        "icon": "layers",
+        "tooltip": "Tide · 桌面验收未启动"
+      }
+    ]
+  }
+}

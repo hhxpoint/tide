@@ -1,0 +1,40 @@
+{
+  "name": "tide",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Orca-native worktree dispatch and supervised Windows desktop verification with openSkydive.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.16"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test:ui": "node scripts/ui-smoke.mjs",
+    "doctor": "node scripts/doctor.mjs",
+    "package": "node scripts/package.mjs",
+    "test:mcp": "node --experimental-strip-types scripts/test-mcp.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "lucide-react": "0.468.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "@types/react": "18",
+    "@types/react-dom": "18",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.65.1",
+    "prettier": "3.6.2",
+    "typescript": "5.9.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hhxpoint/tide.git"
+  },
+  "homepage": "https://hhxpoint.github.io/work/tide/"
+}

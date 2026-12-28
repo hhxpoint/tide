@@ -1,0 +1,7 @@
+node_modules/
+.orca/
+*.log
+.env*
+coverage/
+artifacts/
+.DS_Store
