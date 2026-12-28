@@ -1,74 +1,71 @@
 # Tide · 潮汐
 
-**把同一份验收清单从编码任务带到 Windows 桌面，再把观察结果交还给人。**
+**一个 Windows 桌面应用，同时装下 Orca 的完整编码工作区和 openSkydive 的桌面验收面板。**
 
-[Windows x64 预览包](https://github.com/hhxpoint/tide/releases/tag/v0.2.0) · [作品与设计说明](https://hhxpoint.github.io/work/tide/) · [验证记录](https://github.com/hhxpoint/tide/blob/main/docs/verification.md) · [Orca fork](https://github.com/hhxpoint/orca)
+[作品与设计说明](https://hhxpoint.github.io/work/tide/) · [验证记录](https://github.com/hhxpoint/tide/blob/main/docs/verification.md) · [组装与安装说明](desktop/README.md) · [Orca fork](https://github.com/hhxpoint/orca) · [v0.2.0 旧版说明](docs/v0.2.0.md)
 
-Tide is a Windows workbench and an optional Orca panel for supervised desktop verification with openSkydive. The standalone app works offline. It does not silently install the plugin, start an agent, or turn on voice.
+![Tide 0.3.0 首次启动](https://raw.githubusercontent.com/hhxpoint/tide/main/docs/tide-0.3-onboarding.png)
 
-![Tide Windows 首页](https://raw.githubusercontent.com/hhxpoint/tide/main/docs/shell-preview.png)
+## 现在的 Tide 是什么
 
-## 先用一分钟跑通，不需要模型
+v0.3.0 换掉了 v0.2.0 的「连接两个应用的中间工具」思路：**Orca 的客户端就是 Tide 的客户端**，openSkydive 的桌面引擎做成同一个窗口里的 Dive 面板。桌面上只需要一个 Tide 图标。
 
-1. 从预览版下载 `Tide-0.2.0-windows-x64.zip` 与 `SHA256SUMS.txt`。用 PowerShell 的 `Get-FileHash .\Tide-0.2.0-windows-x64.zip -Algorithm SHA256` 比对。此预览版没有代码签名；如有疑虑，请自行构建，不要关闭系统保护。
-2. 解压到固定位置，运行 `Tide.exe`。可选的 `Install.cmd` 只创建快捷方式，不修改执行策略，不安装服务或插件。若脚本被阻止，可在资源管理器手动创建快捷方式。
-3. 进入「本地工作台」，从「窄屏布局」模板开始。填项目 / 分支标签，例如 `shop / fix-export`，把任务改成自己的问题。标签由你填写，本模式不读取仓库。
-4. 点击「复制编码任务」，在 Orca 目标会话中检查并粘贴。打开测试窗口；可亲自验收，或点「复制验收说明」后在 openSkydive 里**先选择仅规划模式**，再粘贴核对。文本不是权限控制，不会替你设置引擎模式。
-5. 逐项选择「通过 / 不通过 / 未测」，写下观察，导出 Markdown 或复制回执。改动目标、标签、清单会重置旧判断。草稿在内存里，关闭前有未保存提醒。剪贴板是系统共享资源，可能同步到其他设备。
+| | 状态 |
+|---|---|
+| 完整 Orca 工作区界面（项目、工作树、终端、编码 Agent、浏览器、设置…） | 原样继承 Orca 1.4.324，只改品牌、更新策略与入口 |
+| Dive 桌面验收面板（左侧栏入口 / `Ctrl+Alt+D` / 引导页按钮） | 内置；离线演练实测通过（4 步、2 次确认、逐项复核、Markdown 回执） |
+| 独立运行时与数据目录 | Electron 45.8.2，数据在 `%APPDATA%\Tide`，不读写 Orca 的配置 |
+| 安装器的启动自检与回退 | 自检通过才切换桌面入口；再运行一次安装器即可恢复旧快捷方式 |
+| 真实模型驱动的桌面操作（只读检查 / 监督操作） | 需自行配置模型；协议与确认闸门已测，未做真实桌面执行 |
+| 本地听写（16 kHz 单句） | 适配器随包；语音模型需本机已有，未实测 |
+| 云端全双工语音 | 属于 openSkydive 浮层的实验能力，未启用、未验证 |
+| 从源码重新编译 Orca / openSkydive | **未做**。本版是用官方安装包里预编译的客户端模块组装的，见下 |
+| 自动更新 | 已关闭。升级 Tide 的方式是重新组装并再次运行安装器 |
 
-![独立工作台 · 内置示例](https://raw.githubusercontent.com/hhxpoint/tide/main/docs/desk-preview.png)
+## 界面
 
-## 两条路径，各有边界
+<table><tr><td><img src="https://raw.githubusercontent.com/hhxpoint/tide/main/docs/tide-0.3-workspace.png" alt="Tide 工作区：完整 Orca 界面" /></td><td><img src="https://raw.githubusercontent.com/hhxpoint/tide/main/docs/tide-0.3-dive.png" alt="Dive 面板在工作区右侧打开" /></td></tr></table>
 
-| | Windows 独立工作台（默认） | Orca 侧栏（可选） |
-|---|---|---|
-| 交接 | 自行复制、核对和发送，可直接打开两个引擎 | 调 Orca Worker API 和 openSkydive MCP，不拼接 shell 命令 |
-| 工作区 | 手填标签，不访问仓库 | 只选择明确标为本机的工作区，按项目、工作区和分支名核对 |
-| 编码 | 在自己的会话中发送 | 预览后派发 Codex、Claude Code、Gemini CLI 或 OpenCode，可新建隔离工作树 |
-| 验收 | 人工填写结果；导出 Markdown | 手动记录、仅规划、逐步引导、实际操作；回执脱敏后可开新会话复核 |
-| 保留 | 仅当前窗口，主动导出例外 | Worker 内存最多 12 条回执，重启或清除会丢失；已发送的会话受对应引擎策略管理 |
+*截图来自隔离的测试目录（全新配置、演示数据），没有登录账号、模型或真实项目。*
 
-**任务结束 ≠ 验收通过。** 没有任何一步会因为模型返回 `done` 就宣告测试成功。未测、待核对、失败、超时、失联和通过是不同的结论。插件中的仅规划任务不能逐项标为通过。人工通过也不是自动化测试证明。
+## 它是怎么组装出来的
 
-## 可选集成：先审阅，再决定是否授权
+`desktop/` 里是全部脚本，上游安装目录只读不改：
 
-- 桌面端目标：Windows x64、.NET Framework 4.8。独立模式不要求 Node、Orca、API 密钥或管理员权限。
-- [Orca 1.4.324](https://github.com/stablyai/orca/releases/tag/v1.4.324) 提供项目、工作树和编码 Agent。先安装到当前用户，并配置你选择的 CLI。Tide 不代管登录、密钥、配额或费用。
-- [openSkydive 0.3.3](https://github.com/ThinkFlowLab/openSkydive/releases/tag/v0.3.3) 提供桌面执行和语音。先核验官方发布哈希。Tide 启动与连接前检查默认安装位置的主程序 SHA-256；其他版本将拒绝连接，不要直接删除校验。工作台「环境检查」运行其官方离线 doctor，不验证计费、云模型或语音。
-- 解压包的 `plugin/` 才是本地插件目录；**不要把整个仓库当发布包装入**。在 Orca 打开工作区，用其 CLI 的 `plugin inspect` 查看该目录的文件、能力和指纹。若决定安装，请按 Orca 的本地插件安装提示逐项审阅。插件标识为 `local.tide`，安装启用后从 Tide 首页点「Orca 侧栏」。独立模式不依赖这一步。
-- 该插件是 **trusted-worker，不是沙箱**，代码以你的 Windows 账户运行。`workspace:read`、`workspace:create`、`agent:read`、`agent:launch` 的宿主授权范围包含本机与 SSH 项目。Tide 代码过滤 `hostId === 'local'`，不是操作系统级隔离。不同意此授权就不要安装；可在 Orca 插件管理中停用或移除。插件不会替你授权。
-- 侧栏的桌面自动交接另需在 openSkydive 设置模型，在 Privacy and safety 里明确开启 [MCP](https://github.com/ThinkFlowLab/openSkydive/blob/v0.3.3/docs/mcp.md)。用「桌面 → 测试连接」只查任务状态，不触发模型。先在虚构数据和专用测试窗口中验证。即使只规划，屏幕内容仍可能交给云端并产生费用。
-- [全双工语音](https://github.com/ThinkFlowLab/openSkydive/blob/v0.3.3/docs/live-voice.md) 是 openSkydive 浮层的实验性能力。需自行配置桌面和语音模型、两份本地语音模型与麦克风权限。Tide 不录音，不转发麦克风到终端，也不承诺所有 MCP 任务都能被语音接管。
+1. 解压 Electron 45.8.2，重命名为 `Tide.exe`，写入图标与版本信息。
+2. 复制 Orca 1.4.324 的 `resources`（客户端 asar、终端宿主、原生模块）与 openSkydive 0.3.3 的 `bridge/`（Python 运行时 + 协议引擎）。
+3. 对 Orca 的 `app.asar` 逐文件校验哈希后精确替换：品牌与标题、注入 `tide.cjs` / `engine.cjs` / 预加载脚本、左侧栏 Dive 入口、引导页 Dive 按钮、图标、去掉 `orca://` 协议注册与自动更新调用、去掉遥测绑定 ID。
+4. `audit.py --full` 全量复核 asar 条目与外部文件哈希；`replay.cjs` 用内存假子进程回放 Dive 协议。
+5. `Install-Tide.exe` 把构建复制到 `%LOCALAPPDATA%\Programs\Tide\0.3.0-<id>`，在隔离目录里后台自检（隐藏窗口、不联网、不碰真实配置），通过后才把 `Orca.lnk`、`openSkydive.lnk`、`Tide · 潮汐.lnk` 收进 `Shortcuts-<id>` 备份，并创建唯一的 `Tide.lnk`。
 
-<table><tr><td><img src="https://raw.githubusercontent.com/hhxpoint/tide/main/docs/dispatch-420.png" alt="编码派发" /></td><td><img src="https://raw.githubusercontent.com/hhxpoint/tide/main/docs/desktop-360.png" alt="桌面模式" /></td><td><img src="https://raw.githubusercontent.com/hhxpoint/tide/main/docs/review-360.png" alt="人工复核" /></td></tr></table>
+细节、命令与数据位置见 [desktop/README.md](desktop/README.md)。
 
-*侧栏实测截图使用演示工作区与模拟 Agent 状态，不代表已运行云模型。*
+## 安装与回退
 
-## 设计边界
+- 运行 `Install-Tide.exe`（需与 `Tide-Windows-x64` 同目录）：确认 → 校验 → 复制 → 自检 → 切换快捷方式。任何一步失败都保留原入口。
+- 回退：再次运行 `Install-Tide.exe`，只恢复原快捷方式，不删除 Tide 或数据。
+- 脚本模式：`Install-Tide.exe --silent [--log=<文件>]`。
+- 旧版 v0.2.0 仍然留在 `%LOCALAPPDATA%\Programs\Tide\0.2.0`，其源码是本仓库的 `src/`、`windows/`，说明见 [docs/v0.2.0.md](docs/v0.2.0.md)。
 
-- 编码可分工作树；真实桌面不并行。单个 Worker 仅保留一次活跃交接，提交前查忙，服务端仍是最终仲裁者。只用 `--mcp --tools handoff`，只调用 `task_status` 和 `run_task`。不发送任意驱动代码，不自动重放，不调用影响其他任务的全局 stop。
-- 预览票据限时 90 秒且只消费一次；实际操作另需勾选确认。回传绑定源项目、工作区与分支名，不是提交快照。同名分支出现新提交时仍需人工复核。隔离工作树不含未提交改动，跳过项目 setup，Orca 自身钩子仍可能运行。
-- **双按 Esc** 在 openSkydive 停止后续操作。断开只结束本次等待，不保证停止已交接的任务。无法撤销发生过的点击。不要用于支付、密码、生产数据或不可逆提交。
-- 手动回执可能包含不可信文字。删除隐私后再交接；回传提示将其包装为观察数据，不能保证模型永远不受提示注入影响。
+## Dive 面板
 
-## 从源代码构建
+同一个窗口右侧滑出（`Ctrl+Alt+D`，或点左侧栏 Dive 图标）：
 
-Windows x64、Node 24、npm、系统 .NET Framework 编译器。图标已提交；仅在重绘时需要 Python + Pillow。
+- **离线演练**：`--fake` 走一遍「读取窗口 → 打开文件菜单 → 点击导出 → 检查保存结果」，不联网、不读屏、不点击，需要确认两步。
+- **只读检查 / 监督操作**：只驱动 OpenSkydive 的 stdio 协议；`--confirm-all` 每一步确认，单次有效、90 秒过期、15 分钟上限；监督操作注册 `Ctrl+Alt+Esc` 紧急停止；鼠标被接管时自动暂停；拒绝或停止不会撤销已完成的操作。
+- **复核与回执**：结束后逐项勾选人工复核项，复制绑定当前工作区/分支的 Markdown 回执；工作区变化后标注「仅供原任务参考」。
+- **本地听写**：把任务说进输入框（若本机已有 openSkydive 的本地中英语音模型）。
 
-```powershell
-npm ci
-npm run build
-npm run check
-npm test
-npm run test:mcp
-npm run test:ui  # Chrome / Edge，或设置 CHROME_PATH
-.\windows\build.ps1
-.\artifacts\Tide.exe --self-test | Out-Host
-npm run package
-```
+## 边界与未验证
 
-发布目录为 `artifacts/Tide`。插件打包包含官方 SDK 与对应依赖许可，详见 `THIRD_PARTY_NOTICES.txt`。仓库跟踪可复查的 `dist/` 构建结果，不包含用户工作区、模型、凭据、引擎安装包或录音。仅在自己信任代码时运行测试。
+- **不是从源码重编**：客户端代码、原生模块与 openSkydive 引擎来自两套官方安装包；Tide 的原创工作集中在独立运行时、数据隔离、品牌与更新策略改写、Dive 监督与面板、自检与可回退安装。
+- 真实模型驱动的桌面操作会产生费用并接触屏幕内容，请先在没有隐私的专用测试窗口验证。`Ctrl+Alt+Esc` 只能停止后续步骤，不能撤回已发生的点击。
+- Dive 的协议、环境变量与内部目录仍沿用 `ORCA_*` 与 Orca 的命名；`%LOCALAPPDATA%\Orca\daemon-host-profiles` 下会有 Tide 的宿主副本（上游运行时的机制）。
+- 详细验证范围与兼容基线哈希见 [docs/verification.md](docs/verification.md)。
 
 ## 归属与致谢
 
-[hhxpoint/orca](https://github.com/hhxpoint/orca) 保留 [stablyai/orca](https://github.com/stablyai/orca) 的 fork 关系（MIT）。[ThinkFlowLab/openSkydive](https://github.com/ThinkFlowLab/openSkydive) 是独立安装的桌面引擎（Apache-2.0）。Tide 没有复制或重新发布两个引擎；本仓库的工作是 Windows 外壳、清单与回执模型、Orca 侧栏、MCP 适配和测试。非上游官方产品。Tide 代码采用 [MIT](https://github.com/hhxpoint/tide/blob/main/LICENSE)。
+- [stablyai/orca](https://github.com/stablyai/orca)（MIT）— 客户端主体；fork 在 [hhxpoint/orca](https://github.com/hhxpoint/orca)。
+- [ThinkFlowLab/openSkydive](https://github.com/ThinkFlowLab/openSkydive)（Apache-2.0）— 桌面引擎与协议。
+- Electron 45.8.2 / Chromium（MIT / BSD 等），许可随 `Tide-Windows-x64` 目录分发。
+- Tide 的原创部分（Dive 监督与面板、组装/审计/安装脚本、文档与设计）采用 [MIT](LICENSE)。这不是任何上游项目的官方产品。

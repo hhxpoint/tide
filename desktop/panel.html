@@ -1,0 +1,37 @@
+<style>
+:host{font:13px/1.55 var(--font-sans,system-ui);color:var(--foreground);-webkit-app-region:no-drag;color-scheme:inherit;user-select:text}
+*{box-sizing:border-box} [hidden]{display:none!important} h1,h2,p,ol{margin:0} h1{font-size:14px;line-height:20px;font-weight:600} h2{font-size:13px;font-weight:600} small,.sub{font-size:12px;color:var(--muted-foreground);overflow-wrap:anywhere}.muted{color:var(--muted-foreground)}
+.sheet{position:fixed;right:0;top:var(--app-header-height,40px);bottom:0;width:min(376px,100vw);background:var(--sidebar,var(--background));border-left:1px solid var(--border);display:flex;flex-direction:column;z-index:45}
+.row,header,footer,.tabs{display:flex;align-items:center;gap:8px}.between{justify-content:space-between}.grow{flex:1;min-width:0}header{padding:12px 16px;border-bottom:1px solid var(--border)}header svg{width:18px;height:18px}header .sub{margin-left:2px}.clip{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+main{overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:0;padding:16px}section+section{margin-top:18px}label{display:block;font-size:12px;font-weight:500}label>*:first-child:not(input[type=checkbox]){margin-top:5px}
+button,input,textarea,select{font:inherit;color:inherit;border:1px solid var(--border);background:var(--background);border-radius:calc(var(--radius) - 4px);min-width:0}button,select{cursor:pointer}button{font-size:12px;font-weight:500;line-height:18px;min-height:30px;padding:5px 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px}button:not(:disabled):hover{background:var(--accent)}button:disabled{opacity:.48;cursor:default}button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ring);outline-offset:2px}.ghost{border:none;background:transparent;padding:5px 7px}.ghost svg{width:16px;height:16px}button.main{background:var(--primary);color:var(--primary-foreground);border-color:transparent}button.main:not(:disabled):hover{background:var(--primary);opacity:.88}.danger{color:var(--destructive)}
+.tabs{border-radius:var(--radius);padding:3px;gap:2px;background:var(--muted);margin:12px 0 8px}.tabs button{flex:1;border:1px solid transparent;background:transparent;color:var(--muted-foreground);padding:4px}.tabs button[aria-pressed=true]{color:var(--foreground);background:var(--background);border-color:var(--border)}.stack{display:grid;gap:10px}.box{background:var(--background);border:1px solid var(--border);border-radius:var(--radius);padding:12px}select,input[type=text],textarea{display:block;width:100%;padding:7px 9px}textarea{font-size:13px;resize:vertical;min-height:70px;max-height:180px;line-height:1.55}textarea:disabled{color:var(--muted-foreground)}.check{display:flex;gap:8px;align-items:flex-start;font-weight:400}.check input{flex:none;margin:3px 0 0;accent-color:var(--primary)}.note{white-space:pre-wrap;overflow-wrap:anywhere}.dot{width:7px;height:7px;border-radius:50%;background:var(--muted-foreground)}.dot.on{background:var(--foreground)}
+#trace{padding:0;list-style:none;max-height:200px;overflow:auto}#trace li{display:flex;align-items:baseline;gap:9px;overflow-wrap:anywhere;padding:5px 0}#trace span{flex:none;font-size:11px;color:var(--muted-foreground);font-variant-numeric:tabular-nums}#ask{border-color:var(--ring)}#question{max-height:190px;overflow:auto}#status{font-weight:600}.tag{background:var(--muted);font-size:11px;border-radius:4px;padding:2px 6px}.spacer{height:8px}footer{padding:12px 16px;border-top:1px solid var(--border);flex-wrap:wrap}footer .sub{width:100%}footer .main{flex:1}#feedback:empty{display:none}#feedback{padding:8px 16px;font-size:12px;overflow-wrap:anywhere}.line{border-top:1px solid var(--border);margin-top:14px;padding-top:14px}.keyboard{font:11px var(--font-mono,monospace);color:var(--muted-foreground)}
+</style>
+<aside class="sheet" role="complementary" aria-label="Dive 桌面验收">
+<header><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v12H3z M8 20h8 M12 16v4 M6 11c4 0 4-6 8-2 1 1 2 2 4 2"/></svg><h1>Dive</h1><span class="sub grow">桌面验收</span><span class="keyboard">Ctrl Alt D</span><button id="close" class="ghost" title="关闭面板 · 运行中将停止任务" aria-label="关闭面板"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12 M6 18L18 6"/></svg></button></header>
+<main>
+<section>
+<div class="row"><span class="dot" id="dot"></span><span id="project" class="grow clip">本机桌面</span><span class="tag" id="badge">独立任务</span></div>
+<div class="tabs" role="group" aria-label="运行模式"><button data-mode="demo" aria-pressed="true">离线演练</button><button data-mode="dry" aria-pressed="false">只读检查</button><button data-mode="act" aria-pressed="false">监督操作</button></div>
+<p class="sub" id="hint">用模拟文件走完导出流程。不联网，不读取屏幕，也不会实际点击。</p>
+</section>
+<section id="form" class="stack" hidden>
+<div class="row"><label class="grow">模型服务<select id="provider"><option value="ollama">Ollama · 本机</option><option value="lmstudio">LM Studio · 本机</option><option value="openrouter">OpenRouter</option><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option><option value="deepseek">DeepSeek</option></select></label><label class="grow">模型 ID<input id="model" type="text" maxlength="150" value="qwen3.5:9b" placeholder="填写模型 ID"></label></div>
+<small id="where"></small>
+<label>只共享这个应用<input type="text" id="target" maxlength="110" placeholder="例如 Notepad，需与应用名称一致" autocomplete="off"></label>
+</section>
+<section id="edit"><div class="row between"><h2>验收任务</h2><button class="ghost" id="voice" hidden><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg><span id="voiceText">本地听写</span></button></div><div class="spacer"></div>
+<div class="box" id="sample"><h2>导出示例文件</h2><div class="spacer"></div><p class="sub">读取窗口 → 打开文件菜单 → 点击导出 → 检查保存结果。需要你确认其中两步。</p></div>
+<div class="stack" id="input" hidden><textarea id="task" rows="4" maxlength="3500" placeholder="在指定应用中，需要检查什么？怎样才算通过？"></textarea>
+<label>人工复核项 · 每行一项<textarea id="criteria" rows="2" maxlength="800" placeholder="例如：文件名正确&#10;内容与预览一致"></textarea></label>
+<label class="check"><input type="checkbox" id="consent"><span id="permission"></span></label></div></section>
+<section id="run" hidden class="stack"><div class="row between"><h2 id="status" role="status">准备中</h2><span id="count" class="sub"></span></div><ol id="trace"></ol>
+<div id="ask" class="box stack" hidden><h2>允许这一步吗？</h2><div id="question" class="note"></div><small>仅本次有效，90 秒后自动停止。</small><div class="row"><button id="deny" class="grow">拒绝</button><button class="main grow" id="allow">允许一次</button></div></div>
+<p id="outcome" class="note"></p>
+<div class="stack line" id="review" hidden><div class="row between"><h2>人工复核</h2><span id="score" class="sub"></span></div><div id="items" class="stack"></div><textarea id="notes" rows="2" maxlength="1500" placeholder="记录问题，或给编码 Agent 的修复建议"></textarea></div>
+</section>
+</main>
+<div id="feedback" role="status"></div>
+<footer><span id="safety" class="sub">点击后才加载引擎 · 不自动派发</span><button id="start" class="main">开始离线演练</button><button id="pause" class="grow" hidden>暂停</button><button id="stop" class="danger grow" hidden>停止</button><button id="reset" hidden>新任务</button><button id="copy" class="main" hidden>复制验收回执</button></footer>
+</aside>
